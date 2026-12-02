@@ -31,7 +31,7 @@
  .pct{font-weight:700}
  #map{flex:1;min-width:0}
  #cnt{color:var(--mut);font-size:12px;margin-top:6px}
- .pop{max-width:320px;max-height:320px;overflow:auto;font-size:13px}
+ .pop{max-width:320px;max-height:min(320px,30vh);overflow:auto;font-size:13px}
  .pop h3{margin:0 0 4px;font-size:15px}
  .pop ul{margin:4px 0;padding-left:18px}
  .pop details{margin-top:6px}.pop summary{cursor:pointer;font-weight:600}
@@ -73,7 +73,7 @@ const DATA = [{"b":"F","name":"Nelí","cat":"","pct":40,"tipo":"40% CMR / 30% D�
 const $ = id => document.getElementById(id);
 const BN = {F:'Banco Falabella', B:'Banco de Chile'};
 const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const map = L.map('map').setView([-33.43,-70.6],11);
+const map = L.map('map',{closePopupOnClick:false}).setView([-33.43,-70.6],11);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);
 let cluster = L.markerClusterGroup({maxClusterRadius:40,disableClusteringAtZoom:17});
 map.addLayer(cluster);
@@ -116,8 +116,8 @@ function render(){
   rows.forEach((r,i)=>{
     const {d,p,k}=r;
     const col=getComputedStyle(document.documentElement).getPropertyValue('--'+d.b).trim();
-    const m=L.circleMarker([p.lat,p.lng],{radius:p.k==='dir'?8:7,color:'#fff',weight:1.5,fillColor:col,fillOpacity:p.k==='dir'?.95:.45});
-    m.bindPopup(()=>popup(d,p),{maxWidth:340});
+    const m=L.circleMarker([p.lat,p.lng],{radius:p.k==='dir'?8:7,color:'#fff',weight:1.5,fillColor:col,fillOpacity:p.k==='dir'?.95:.45,bubblingMouseEvents:false});
+    m.bindPopup(()=>popup(d,p),{maxWidth:340,autoPanPadding:[10,10],keepInView:true});
     cluster.addLayer(m);
     if(i<400){
       const el=document.createElement('div');el.className='it';
